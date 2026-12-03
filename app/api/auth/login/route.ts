@@ -1,6 +1,5 @@
 import { connectDB } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
-import nodemailer from "nodemailer";
 import bcrypt from "bcryptjs";
 import { UserSchema } from "@/models/User";
 import { sentCode } from "@/lib/mail";
@@ -10,7 +9,7 @@ export async function POST(req: NextRequest) {
 
   if (!email || !password) {
     return NextResponse.json(
-      { massage: "Barcha maydonalarni to'ldiring" },
+      { message: "Barcha maydonlarni to'ldiring" },
       { status: 400 },
     );
   }
@@ -22,7 +21,7 @@ export async function POST(req: NextRequest) {
   if (!foundUser) {
     return NextResponse.json(
       {
-        massage: "Foydalanuchi topilmadi ro'yxatdan o'ting",
+        message: "Foydalanuvchi topilmadi. Avval ro'yxatdan o'ting.",
       },
       { status: 401 },
     );
@@ -32,19 +31,19 @@ export async function POST(req: NextRequest) {
 
   if (decode && foundUser.isVerified) {
     const randomCode = Array.from({ length: 6 }, () =>
-      Math.floor(Math.random() * 9),
+      Math.floor(Math.random() * 10),
     ).join("");
     foundUser.otp = randomCode;
     foundUser.otpTime = Date.now() + 190000;
     await foundUser.save();
     await sentCode(email, randomCode);
     return NextResponse.json({
-      massage: "Emailingizga tasdiqlash kodi yuborildi",
+      message: "Emailingizga tasdiqlash kodi yuborildi.",
     });
   } else {
     return NextResponse.json(
       {
-        massage: "Parol noto'g'ri yoki tasdiqdan o'tmagansiz",
+        message: "Parol noto'g'ri yoki emailingiz tasdiqlanmagan.",
       },
       { status: 401 },
     );

@@ -1,7 +1,7 @@
 import { clearLoginCookies } from "@/lib/auth";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-export async function POST(req: NextRequest) {
+export async function POST() {
   await clearLoginCookies();
-  return NextResponse.json({ massage: "Tizimdan chiqdingiz" });
+  return NextResponse.json({ message: "Tizimdan chiqdingiz" });
 }

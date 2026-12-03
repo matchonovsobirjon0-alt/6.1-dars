@@ -2,16 +2,13 @@ import mongoose from "mongoose";
 
 const MONGO_URI = process.env.MONGO_URI as string;
 
-console.log("ENV:", process.env.MONGO_URI ? "TOPILDI" : "TOPILMADI");
-
 const globalsForMongoose = global as unknown as {
   mongooseConn?: typeof mongoose;
 };
 
 export const connectDB = async () => {
   if (!MONGO_URI) {
-    throw new Error("Uri da xatolik");
-    console.log("ENV:", !!process.env.MONGO_URI);
+    throw new Error("MONGO_URI environment variable is required");
   }
 
   if (!globalsForMongoose.mongooseConn) {

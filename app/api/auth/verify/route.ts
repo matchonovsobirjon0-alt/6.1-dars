@@ -6,14 +6,14 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(req: NextRequest) {
   const { email, otp } = await req.json();
 
-  await connectDB();
-
   if (!email || !otp) {
     return NextResponse.json(
       { message: "Email va otp bo'lishi shart" },
       { status: 400 },
     );
   }
+
+  await connectDB();
 
   const foundUser = await UserSchema.findOne({ email });
 
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (Date.now() > foundUser.otpTime) {
+  if (Date.now() >= foundUser.otpTime) {
     return NextResponse.json({ message: "Kod vaqti tugagan" }, { status: 400 });
   }
 
@@ -42,17 +42,17 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const token = await tokenGenerator({
-    email: foundUser.email,
-    username: foundUser.username,
-    id: foundUser._id.toString(),
-  });
-
   foundUser.isVerified = true;
   foundUser.otp = "";
   foundUser.otpTime = 0;
 
   await foundUser.save();
 
-  return NextResponse.json({ message: "Muvaffaqiyatli", token });
+  await tokenGenerator({
+    email: foundUser.email,
+    username: foundUser.username,
+    id: foundUser._id.toString(),
+  });
+
+  return NextResponse.json({ message: "Muvaffaqiyatli" });
 }

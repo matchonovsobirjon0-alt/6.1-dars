@@ -10,8 +10,12 @@ type UserPayload = {
 };
 
 export async function tokenGenerator(payload: UserPayload): Promise<string> {
-  console.log("SECRET:", !!process.env.SECRET);
-  const token = jwt.sign(payload, process.env.SECRET as string, {
+  const secret = process.env.SECRET;
+  if (!secret) {
+    throw new Error("SECRET environment variable is required");
+  }
+
+  const token = jwt.sign(payload, secret, {
     expiresIn: "10d",
   });
 
@@ -19,6 +23,9 @@ export async function tokenGenerator(payload: UserPayload): Promise<string> {
   cookieStore.set("token", token, {
     httpOnly: true,
     maxAge: 60 * 60 * 24 * 10,
+    path: "/",
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
   });
 
   return token;
@@ -33,12 +40,15 @@ export async function getCurrentUser() {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
 
-  console.log(token);
-
   if (!token) return null;
 
   try {
-    let user = jwt.verify(token, process.env.SECRET as string) as UserPayload;
+    const secret = process.env.SECRET;
+    if (!secret) {
+      throw new Error("SECRET environment variable is required");
+    }
+
+    const user = jwt.verify(token, secret) as UserPayload;
     await connectDB();
     const foundeUser = await UserSchema.findById(user.id);
 
